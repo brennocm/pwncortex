@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<nmaprun scanner="nmap" args="nmap -sV 10.0.0.5" version="7.95">
+<host><status state="up"/><address addr="10.0.0.5" addrtype="ipv4"/><hostnames><hostname name="dc01-new.acme.local" type="user"/></hostnames>
+<ports><extraports state="filtered" count="990"/>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack"/><service name="microsoft-ds"/></port>
+<port protocol="tcp" portid="3389"><state state="open" reason="syn-ack"/><service name="ms-wbt-server"/></port>
+</ports></host>
+</nmaprun>

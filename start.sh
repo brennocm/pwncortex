@@ -136,7 +136,7 @@ fi
 
 # 2. Decide compose files
 if [ "$DEV_MODE" = "1" ]; then
-    print_warning "Dev mode: hot reload enabled (API :8000, Web :5173)"
+    print_warning "Dev mode: hot reload enabled (API 127.0.0.1:8000, Web 127.0.0.1:5173)"
     COMPOSE_CMD="docker compose -f docker-compose.yml -f docker-compose.dev.yml"
 else
     COMPOSE_CMD="docker compose"
@@ -157,19 +157,23 @@ if $COMPOSE_CMD up --build -d; then
     echo -e "${YELLOW}${BOLD}            PWNCORTEX IS ONLINE                  ${NC}"
     echo -e "${YELLOW}${BOLD}=================================================${NC}"
     echo ""
+    if [ -f .env ]; then set -a; . ./.env; set +a; fi
     if [ "$DEV_MODE" = "1" ]; then
         echo -e "  ${BOLD}Web (Vite)${NC}    ${CYAN}http://localhost:5173${NC}"
+        echo -e "  ${BOLD}API${NC}           ${CYAN}http://localhost:8000${NC}"
     else
-        echo -e "  ${BOLD}Web${NC}           ${CYAN}http://localhost:80${NC}"
-    fi
-    echo -e "  ${BOLD}API${NC}           ${CYAN}http://localhost:8000${NC}"
-    if [ "$LLM_MODE" = "local" ]; then
-        echo -e "  ${BOLD}Ollama${NC}        ${CYAN}http://localhost:11434${NC}"
+        echo -e "  ${BOLD}Web${NC}           ${CYAN}http://${PWNCORTEX_BIND:-127.0.0.1}:${PWNCORTEX_PORT:-8080}${NC}"
     fi
     echo -e "  ${BOLD}LLM Mode${NC}      ${GREEN}${MODE_DISPLAY}${NC}"
     echo ""
+    echo -e "  ${NC}First access: the setup token is printed in ${BOLD}docker compose logs api${NC}"
     echo -e "  ${NC}To tail logs: ${BOLD}docker compose logs -f${NC}"
     echo ""
+    if [ "$LLM_MODE" = "local" ]; then
+        print_step "Pulling Ollama model ${OLLAMA_MODEL:-qwen2.5:3b} (skipped if already present)..."
+        $COMPOSE_CMD exec -T ollama ollama pull "${OLLAMA_MODEL:-qwen2.5:3b}" \
+            || print_warning "Could not pull the model now. Run: docker compose exec ollama ollama pull ${OLLAMA_MODEL:-qwen2.5:3b}"
+    fi
 else
     echo ""
     echo -e "${RED}${BOLD}=================================================${NC}"

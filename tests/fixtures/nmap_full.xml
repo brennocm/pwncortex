@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<nmaprun scanner="nmap" args="nmap -sV -O --script vulners,smb-vuln-ms17-010 -oX out.xml 10.0.0.0/24" start="1733400000" version="7.95" xmloutputversion="1.05">
+<host starttime="1733400000" endtime="1733400100"><status state="up" reason="arp-response"/>
+<address addr="10.0.0.5" addrtype="ipv4"/><address addr="00:11:22:33:44:55" addrtype="mac"/>
+<hostnames><hostname name="dc01.acme.local" type="PTR"/></hostnames>
+<ports><extraports state="closed" count="995"><extrareasons reason="reset" count="995"/></extraports>
+<port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="microsoft-ds" product="Microsoft Windows Server 2008 R2 microsoft-ds" method="probed" conf="10"><cpe>cpe:/o:microsoft:windows_server_2008:r2</cpe></service></port>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="128"/><service name="http" product="Apache httpd" version="2.4.49" method="probed" conf="10"><cpe>cpe:/a:apache:http_server:2.4.49</cpe></service>
+<script id="vulners" output="&#xa;  cpe:/a:apache:http_server:2.4.49: &#xa;    &#x9;CVE-2021-41773&#x9;7.5&#x9;https://vulners.com/cve/CVE-2021-41773&#xa;    &#x9;CVE-2021-42013&#x9;9.8&#x9;https://vulners.com/cve/CVE-2021-42013"/></port>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="ssh" product="OpenSSH" version="8.2p1 Ubuntu 4ubuntu0.5" method="probed" conf="10"><cpe>cpe:/a:openbsd:openssh:8.2p1</cpe></service></port>
+</ports>
+<os><osmatch name="Microsoft Windows Server 2008 R2" accuracy="98" line="1"/><osmatch name="Windows 7" accuracy="90" line="2"/></os>
+<hostscript><script id="smb-vuln-ms17-010" output="&#xa;  VULNERABLE:&#xa;  Remote Code Execution vulnerability in Microsoft SMBv1 servers (ms17-010)&#xa;    State: VULNERABLE&#xa;    IDs:  CVE:CVE-2017-0143&#xa;    Risk factor: HIGH"/></hostscript>
+</host>
+<host><status state="up" reason="echo-reply"/><address addr="10.0.0.9" addrtype="ipv4"/><hostnames/>
+<ports><port protocol="tcp" portid="23"><state state="open" reason="syn-ack"/><service name="telnet"/></port></ports></host>
+<host><status state="down" reason="no-response"/><address addr="10.0.0.10" addrtype="ipv4"/></host>
+<runstats><finished time="1733400100" elapsed="100" exit="success"/><hosts up="2" down="1" total="3"/></runstats>
+</nmaprun>

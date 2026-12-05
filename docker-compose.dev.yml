@@ -1,0 +1,21 @@
+# Development overrides: hot reload for the API and the Vite dev server.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  api:
+    volumes:
+      - ./src:/app/src
+    command: ["uvicorn", "src.server.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports:
+      - "127.0.0.1:8000:8000"
+  web:
+    image: node:22-alpine
+    build: !reset null
+    working_dir: /app
+    volumes:
+      - ./src/web:/app
+      - /app/node_modules
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    environment:
+      - VITE_API_PROXY=http://api:8000
+    ports: !override
+      - "127.0.0.1:5173:5173"

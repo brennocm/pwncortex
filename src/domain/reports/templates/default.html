@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ t('report_title') }} — {{ project.client_name }}</title>
+</head>
+<body>
+{% if has_in_review %}<div class="watermark">{{ t('in_review_watermark') }}</div>{% endif %}
+
+<section class="cover">
+  <div class="cover-band"></div>
+  <p class="cover-kicker">{{ project.classification }}</p>
+  <h1 class="cover-title">{{ t('report_title') }}</h1>
+  <p class="cover-client">{{ project.client_name }}</p>
+  {% if project.engagement_type %}<p class="cover-type">{{ project.engagement_type }}</p>{% endif %}
+  <table class="cover-meta">
+    {% if project.start_date or project.end_date %}
+    <tr><th>{{ t('period') }}</th><td>{{ project.start_date }}{% if project.end_date %} – {{ project.end_date }}{% endif %}</td></tr>
+    {% endif %}
+    {% if project.testers %}<tr><th>{{ t('testers') }}</th><td>{{ project.testers }}</td></tr>{% endif %}
+    <tr><th>{{ t('generated_at') }}</th><td>{{ generated_at }}</td></tr>
+    {% if version_label %}<tr><th>{{ t('version') }}</th><td>{{ version_label }}</td></tr>{% endif %}
+  </table>
+</section>
+
+<nav class="toc">
+  <h2 class="no-toc">{{ t('contents') }}</h2>
+  <ol>
+    <li><a href="#executive-summary">{{ t('executive_summary') }}</a></li>
+    <li><a href="#scope">{{ t('scope_methodology') }}</a></li>
+    <li><a href="#overview">{{ t('findings_overview') }}</a></li>
+    <li><a href="#details">{{ t('findings_detail') }}</a>
+      <ol>
+      {% for f in findings %}<li><a href="#f-{{ f.id }}">{{ f.ref }} {{ f.title }}</a></li>{% endfor %}
+      </ol>
+    </li>
+    {% if report.conclusion %}<li><a href="#conclusion">{{ t('conclusion') }}</a></li>{% endif %}
+    {% if report.include_ports_appendix and assets %}<li><a href="#appendix-ports">{{ t('appendix') }} A — {{ t('appendix_ports') }}</a></li>{% endif %}
+    {% if report.include_checklist_appendix and checklist %}<li><a href="#appendix-checklist">{{ t('appendix') }} B — {{ t('appendix_checklist') }}</a></li>{% endif %}
+  </ol>
+</nav>
+
+<section class="chapter" id="executive-summary">
+  <h1>{{ t('executive_summary') }}</h1>
+  {% if has_in_review %}<p class="notice">{{ t('draft_notice') }}</p>{% endif %}
+  <div class="kpis">
+    {% for sev in severities %}
+    <div class="kpi" style="border-top-color: {{ severity_colors[sev] }}">
+      <span class="kpi-n">{{ stats.counts[sev] }}</span>
+      <span class="kpi-l">{{ t('severity_' ~ sev) }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="kpi-note">{{ stats.assets_total }} {{ t('hosts_assessed') }} · {{ stats.assets_affected }} {{ t('hosts_affected') }}</p>
+  <div class="md">{{ report.executive_summary }}</div>
+</section>
+
+<section class="chapter" id="scope">
+  <h1>{{ t('scope_methodology') }}</h1>
+  {% if project.scope %}<h2>{{ t('scope') }}</h2><div class="md">{{ project.scope }}</div>{% endif %}
+  {% if project.out_of_scope %}<h2>{{ t('out_of_scope') }}</h2><div class="md">{{ project.out_of_scope }}</div>{% endif %}
+  {% if report.methodology %}<h2>{{ t('methodology') }}</h2><div class="md">{{ report.methodology }}</div>{% endif %}
+</section>
+
+<section class="chapter" id="overview">
+  <h1>{{ t('findings_overview') }}</h1>
+  {% if findings %}
+  <div class="chart">{{ stats.chart }}</div>
+  <table class="summary">
+    <thead><tr><th>{{ t('id') }}</th><th>{{ t('title') }}</th><th>{{ t('severity') }}</th><th>{{ t('cvss') }}</th><th>{{ t('assets') }}</th><th>{{ t('status') }}</th></tr></thead>
+    <tbody>
+    {% for f in findings %}
+      <tr>
+        <td class="mono">{{ f.ref }}</td>
+        <td><a href="#f-{{ f.id }}">{{ f.title }}</a>{% if f.kev %} <span class="kev">KEV</span>{% endif %}</td>
+        <td><span class="sev" style="background: {{ f.severity_color }}">{{ f.severity_label }}</span></td>
+        <td class="mono">{{ '%.1f'|format(f.cvss_score) if f.cvss_score is not none else '—' }}</td>
+        <td class="num">{{ f.assets|length }}</td>
+        <td>{{ f.remediation_label }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>{{ t('no_findings') }}</p>
+  {% endif %}
+</section>
+
+<section class="chapter" id="details">
+  <h1>{{ t('findings_detail') }}</h1>
+  {% for f in findings %}
+  <article class="finding" id="f-{{ f.id }}">
+    <h2 class="finding-title"><span class="mono">{{ f.ref }}</span> {{ f.title }}</h2>
+    <table class="finding-meta">
+      <tr>
+        <th>{{ t('severity') }}</th>
+        <td><span class="sev" style="background: {{ f.severity_color }}">{{ f.severity_label }}</span>{% if f.kev %} <span class="kev">{{ t('kev') }}</span>{% endif %}</td>
+        <th>{{ t('cvss') }}</th>
+        <td class="mono">{{ '%.1f'|format(f.cvss_score) if f.cvss_score is not none else '—' }}</td>
+      </tr>
+      {% if f.cvss_vector %}<tr><th>{{ t('vector') }}</th><td colspan="3" class="mono small">{{ f.cvss_vector }}</td></tr>{% endif %}
+      {% if f.cwe or f.cve_ids %}<tr><th>CWE / CVE</th><td colspan="3" class="mono small">{{ ([f.cwe] if f.cwe else [])|join(', ') }}{% if f.cwe and f.cve_ids %} · {% endif %}{{ f.cve_ids|join(', ') }}</td></tr>{% endif %}
+      <tr><th>{{ t('status') }}</th><td colspan="3">{{ f.remediation_label }}{% if f.retest_date %} — {{ t('retest_date') }}: {{ f.retest_date }}{% endif %}</td></tr>
+    </table>
+
+    {% if f.summary %}<div class="md lead">{{ f.summary }}</div>{% endif %}
+
+    {% if f.assets %}
+    <h3>{{ t('affected_assets') }}</h3>
+    <ul class="assets">
+      {% for a in f.assets %}<li><span class="mono">{{ a.label }}{% if a.port %}:{{ a.port }}{% endif %}</span>{% if a.hostname %} ({{ a.hostname }}){% endif %}{% if a.detail %} — {{ a.detail }}{% endif %}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if f.description %}<h3>{{ t('description') }}</h3><div class="md">{{ f.description }}</div>{% endif %}
+    {% if f.impact %}<h3>{{ t('impact') }}</h3><div class="md">{{ f.impact }}</div>{% endif %}
+    {% if f.evidences %}
+    <h3>{{ t('evidence') }}</h3>
+    {% for e in f.evidences %}
+      <div class="evidence">
+        {% if e.title %}<p class="evidence-title">{{ e.title }}</p>{% endif %}
+        <div class="md">{{ e.body }}</div>
+      </div>
+    {% endfor %}
+    {% endif %}
+    {% if f.recommendation %}<h3>{{ t('recommendation') }}</h3><div class="md">{{ f.recommendation }}</div>{% endif %}
+    {% if f.retest_notes %}<h3>{{ t('retest') }}</h3><div class="md">{{ f.retest_notes }}</div>{% endif %}
+    {% if f.references %}
+    <h3>{{ t('references') }}</h3>
+    <ul class="refs">{% for r in f.references %}<li><a href="{{ r }}">{{ r }}</a></li>{% endfor %}</ul>
+    {% endif %}
+  </article>
+  {% else %}
+  <p>{{ t('no_findings') }}</p>
+  {% endfor %}
+</section>
+
+{% if report.conclusion %}
+<section class="chapter" id="conclusion">
+  <h1>{{ t('conclusion') }}</h1>
+  <div class="md">{{ report.conclusion }}</div>
+</section>
+{% endif %}
+
+{% if report.include_ports_appendix and assets %}
+<section class="chapter" id="appendix-ports">
+  <h1>{{ t('appendix') }} A — {{ t('appendix_ports') }}</h1>
+  <table class="ports">
+    <thead><tr><th>{{ t('asset') }}</th><th>{{ t('port') }}</th><th>{{ t('service') }}</th><th>{{ t('version_col') }}</th></tr></thead>
+    <tbody>
+    {% for a in assets if a.ports %}
+      {% for p in a.ports %}
+      <tr>
+        {% if loop.first %}<td rowspan="{{ a.ports|length }}" class="mono">{{ a.label }}{% if a.hostname %}<br><span class="small">{{ a.hostname }}</span>{% endif %}</td>{% endif %}
+        <td class="mono">{{ p.port }}/{{ p.protocol }}</td>
+        <td>{{ p.service or '' }}</td>
+        <td class="small">{{ p.version }}</td>
+      </tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if report.include_checklist_appendix and checklist %}
+<section class="chapter" id="appendix-checklist">
+  <h1>{{ t('appendix') }} B — {{ t('appendix_checklist') }}</h1>
+  <table class="summary">
+    <thead><tr><th>{{ t('category') }}</th><th>{{ t('done') }}</th><th>{{ t('total') }}</th><th>%</th></tr></thead>
+    <tbody>
+    {% for c in checklist %}
+      <tr><td>{{ c.name }}</td><td class="num">{{ c.done }}</td><td class="num">{{ c.total }}</td><td class="num">{{ (100 * c.done / c.total)|round|int }}%</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+</body>
+</html>

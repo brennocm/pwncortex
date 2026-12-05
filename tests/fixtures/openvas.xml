@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<report id="r1" format_id="a994b278"><report id="r1"><results start="1" max="100">
+<result id="x1"><name>Telnet Unencrypted Cleartext Login</name><host>10.0.0.9<hostname>legacy01</hostname></host><port>23/tcp</port>
+<nvt oid="1.3.6.1.4.1.25623.1.0.108522"><name>Telnet Unencrypted Cleartext Login</name><cvss_base>4.8</cvss_base><tags>cvss_base_vector=AV:A/AC:L/Au:N/C:P/I:P/A:N|summary=The remote host is running a Telnet service.|solution_type=Mitigation</tags><solution type="Mitigation">Replace Telnet with SSH.</solution><refs><ref type="url" id="https://www.rfc-editor.org/rfc/rfc854"/></refs></nvt>
+<threat>Medium</threat><severity>4.8</severity><description>Telnet answers on port 23.</description></result>
+</results></report></report>

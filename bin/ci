@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Local CI: lint, tests and build for the API and the web UI.
+# Usage: bin/ci            (uses .venv and src/web/node_modules)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+PY=${PYTHON:-.venv/bin/python}
+step() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
+
+step "ruff check"
+"$PY" -m ruff check src tests
+step "ruff format --check"
+"$PY" -m ruff format --check src tests
+step "pytest"
+"$PY" -m pytest -q tests
+
+cd src/web
+step "eslint"
+npm run --silent lint
+step "vitest"
+npm test --silent
+step "vite build"
+npm run --silent build
+printf '\n\033[1;32mCI ok\033[0m\n'

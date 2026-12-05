@@ -61,10 +61,9 @@ sonar-project.properties
 # Design/spec docs (dev-only)
 docs/
 
-# Dev/CI — ficam locais, não sobem ao repo
-bin/
-tests/
-docker-compose.dev.yml
+# Leftovers from old root-owned Docker builds (safe to delete with sudo)
+src/web/.node_modules.root-owned/
+src/web/.dist.root-owned/
 
 # OS
 .DS_Store

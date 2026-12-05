@@ -1,138 +1,90 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-main: #0a0a0a;
-  --bg-card: #121212;
-  --border-color: rgba(255, 255, 255, 0.1);
-  --primary: #c79800;
-  --accent: #00e6ac;
-  --text-main: #d4d4d4;
-  --text-dim: #737373;
-  --radius-xl: 12px;
+  /* Warm graphite, tuned for long sessions in a dim room. */
+  --canvas: oklch(0.185 0.006 75);
+  --surface: oklch(0.215 0.007 75);
+  --raised: oklch(0.255 0.008 75);
+  --overlay: oklch(0.285 0.009 75);
+  --rule: oklch(0.32 0.008 75);
+  --rule-strong: oklch(0.42 0.01 75);
+  --ink: oklch(0.94 0.006 85);
+  --ink-2: oklch(0.76 0.01 80);
+  --ink-3: oklch(0.62 0.01 80);
+  /* Gold: primary action and focus only. */
+  --signal: #c79800;
+  --signal-ink: oklch(0.2 0.03 85);
+  --signal-soft: oklch(0.32 0.05 85);
+  --ok: oklch(0.72 0.12 155);
+  --warn: oklch(0.8 0.13 85);
+  --bad: oklch(0.7 0.16 25);
+  /* Same five colors as the PDF report (src/domain/reports/engine.py). */
+  --sev-critical: #9b1c1c;
+  --sev-high: #c2410c;
+  --sev-medium: #b7791f;
+  --sev-low: #2f6f9f;
+  --sev-info: #5b6470;
+
+  --type-label: 0.75rem;
+  --type-body: 0.875rem;
+  --type-lead: 1.0625rem;
+  --type-title: 1.3125rem;
+  --type-display: 1.625rem;
+
+  --radius-control: 5px;
+  --radius-panel: 8px;
+  --radius-chip: 3px;
+
+  color-scheme: dark;
+  accent-color: var(--signal);
+  caret-color: var(--signal);
 }
 
+html, body, #root { height: 100%; }
 body {
-  background-color: #0a0a0a;
-  color: #d4d4d4;
-  font-family: 'Inter', sans-serif;
-  font-size: 15px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  letter-spacing: 0.005em;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+::selection { background: var(--signal-soft); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+h1, h2, h3 { text-wrap: balance; font-weight: 600; }
+p { text-wrap: pretty; }
+table, .tabular { font-variant-numeric: tabular-nums; }
+* { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
 }
 
-code, pre, .mono-text {
-  font-family: 'JetBrains Mono', monospace;
+@layer components {
+  .prose-md { color: var(--ink); max-width: 75ch; }
+  .prose-md > * + * { margin-top: 0.6rem; }
+  .prose-md h1 { font-size: var(--type-title); }
+  .prose-md h2 { font-size: var(--type-lead); margin-top: 1.1rem; }
+  .prose-md h3 { font-size: var(--type-body); margin-top: 1rem; }
+  .prose-md ul { list-style: disc; padding-left: 1.25rem; }
+  .prose-md ol { list-style: decimal; padding-left: 1.25rem; }
+  .prose-md a { color: var(--ink); text-decoration: underline; }
+  .prose-md code { font-family: "JetBrains Mono", monospace; font-size: 0.8125rem; background: var(--raised); padding: 0 0.25rem; border-radius: 3px; }
+  .prose-md pre { background: var(--canvas); border: 1px solid var(--rule); border-radius: 5px; padding: 0.6rem 0.75rem; overflow-x: auto; }
+  .prose-md pre code { background: none; padding: 0; }
+  .prose-md img { max-width: 100%; border: 1px solid var(--rule); border-radius: 4px; }
+  .prose-md table { border-collapse: collapse; }
+  .prose-md th, .prose-md td { border: 1px solid var(--rule); padding: 0.25rem 0.5rem; text-align: left; }
+  .prose-md blockquote { border-left: 1px solid var(--rule-strong); padding-left: 0.75rem; color: var(--ink-2); }
 }
-
-.topology-canvas {
-  background-color: #0a0a0a;
-  background-image: radial-gradient(#1f1f1f 0.5px, transparent 0.5px);
-  background-size: 24px 24px;
-}
-
-.card {
-  background-color: #121212;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  padding: 1rem;
-  transition: all 0.2s;
-}
-
-.card:hover {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.btn-primary {
-  background-color: #c79800;
-  color: black;
-  font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 8px;
-  transition: all 0.2s;
-}
-
-.btn-primary:hover {
-  background-color: #ffc107;
-}
-
-.btn-primary:active {
-  transform: scale(0.95);
-}
-
-.status-badge {
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: bold;
-  text-transform: uppercase;
-}
-
-.status-draft { border-left: 3px solid #737373 !important; }
-.status-verified { border-left: 3px solid #00e6ac !important; }
-.status-reported { border-left: 3px solid #c79800 !important; }
-
-/* Views and Components */
-.notes-view {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  padding: 1.5rem;
-  height: 100%;
-  overflow-y: auto;
-}
-
-.notes-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: sticky;
-  top: 0;
-  background-color: rgba(10, 10, 10, 0.8);
-  backdrop-filter: blur(8px);
-  padding-bottom: 1rem;
-  z-index: 10;
-}
-
-.notes-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1rem;
-}
-
-.note-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-height: 200px;
-}
-
-.markdown-content h1 { font-size: 1.25rem; font-weight: bold; margin-bottom: 0.5rem; }
-.markdown-content p { margin-bottom: 0.5rem; }
-.markdown-content code { background: rgba(255,255,255,0.1); padding: 2px 4px; border-radius: 4px; color: #00e6ac; }
-
-.chat-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background-color: #0a0a0a;
-}
-
-.message-user {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-left: 2px solid #00e6ac;
-  margin: 8px 0 8px 32px;
-  padding: 12px;
-  border-radius: 0 8px 8px 8px;
-}
-
-.message-assistant {
-  background-color: rgba(199, 152, 0, 0.1);
-  border-left: 2px solid #c79800;
-  margin: 8px 32px 8px 0;
-  padding: 12px;
-  border-radius: 8px 8px 8px 0;
-}
-
-.custom-scrollbar::-webkit-scrollbar { width: 4px; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: #1f1f1f; }

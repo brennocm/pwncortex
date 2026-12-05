@@ -14,3 +14,8 @@ uploads
 ci_output.txt
 pytest_out.txt
 ruff_out.json
+tests
+docs
+bin
+**/.node_modules.root-owned
+**/.dist.root-owned

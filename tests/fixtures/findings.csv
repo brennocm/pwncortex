@@ -1,0 +1,4 @@
+ip,hostname,port,title,severity,cve
+10.0.0.40,file01,21,Anonymous FTP login allowed,Medium,
+10.0.0.41,,21,Anonymous FTP login allowed,Medium,
+10.0.0.41,,,,,

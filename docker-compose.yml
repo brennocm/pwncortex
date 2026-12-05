@@ -1,9 +1,10 @@
+# PwnCortex — production stack.
+# The UI listens on ${PWNCORTEX_BIND:-127.0.0.1}:${PWNCORTEX_PORT:-8080}. The API and Ollama
+# are reachable only inside the compose network.
 services:
   ollama:
     image: ollama/ollama:latest
     container_name: pwncortex-ollama
-    ports:
-      - "11434:11434"
     volumes:
       - ollama-models:/root/.ollama
     healthcheck:
@@ -19,8 +20,6 @@ services:
       context: .
       dockerfile: Dockerfile.api
     container_name: pwncortex-api
-    ports:
-      - "8000:8000"
     volumes:
       - pwncortex-db:/app/data
       - pwncortex-uploads:/app/uploads
@@ -31,6 +30,11 @@ services:
       - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
       - OPENROUTER_MODEL=${OPENROUTER_MODEL:-anthropic/claude-3.5-haiku}
+      - NVD_API_KEY=${NVD_API_KEY:-}
+      - PWNCORTEX_ADMIN_PASSWORD=${PWNCORTEX_ADMIN_PASSWORD:-}
+      - PWNCORTEX_OFFLINE=${PWNCORTEX_OFFLINE:-0}
+      - PWNCORTEX_MAX_UPLOAD_MB=${PWNCORTEX_MAX_UPLOAD_MB:-200}
+      - PWNCORTEX_LLM_TIMEOUT=${PWNCORTEX_LLM_TIMEOUT:-120}
     depends_on:
       ollama:
         condition: service_healthy
@@ -43,9 +47,10 @@ services:
       dockerfile: Dockerfile.web
     container_name: pwncortex-web
     ports:
-      - "80:80"
+      - "${PWNCORTEX_BIND:-127.0.0.1}:${PWNCORTEX_PORT:-8080}:80"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

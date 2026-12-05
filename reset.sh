@@ -138,7 +138,6 @@ fi
 echo ""
 print_success "Reset completed successfully!"
 echo -e "  ${NC}Status: PwnCortex is running, fully refreshed."
-echo -e "  ${NC}Web: ${CYAN}http://localhost:80${NC}"
-echo -e "  ${NC}API: ${CYAN}http://localhost:8000${NC}"
+echo -e "  ${NC}Web: ${CYAN}http://${PWNCORTEX_BIND:-127.0.0.1}:${PWNCORTEX_PORT:-8080}${NC}"
 echo ""
 exit 0

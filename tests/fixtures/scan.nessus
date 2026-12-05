@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<NessusClientData_v2>
+<Report name="acme">
+<ReportHost name="10.0.0.5"><HostProperties><tag name="host-ip">10.0.0.5</tag><tag name="host-fqdn">dc01.acme.local</tag><tag name="operating-system">Microsoft Windows Server 2008 R2</tag></HostProperties>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="2" pluginID="57608" pluginName="SMB Signing not required" pluginFamily="Misc.">
+<description>Signing is not required on the remote SMB server.</description><solution>Enforce message signing.</solution><synopsis>Signing is not required on the remote SMB server.</synopsis>
+<cvss3_vector>CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</cvss3_vector><cvss3_base_score>6.5</cvss3_base_score><see_also>https://support.microsoft.com/kb/887429</see_also><plugin_output>signing disabled</plugin_output></ReportItem>
+<ReportItem port="0" svc_name="general" protocol="tcp" severity="0" pluginID="19506" pluginName="Nessus Scan Information"><description>info</description></ReportItem>
+</ReportHost>
+<ReportHost name="10.0.0.20"><HostProperties><tag name="host-ip">10.0.0.20</tag></HostProperties>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="2" pluginID="57608" pluginName="SMB Signing not required"><description>Signing is not required.</description><cvss3_vector>CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</cvss3_vector></ReportItem>
+<ReportItem port="445" svc_name="cifs" protocol="tcp" severity="4" pluginID="97833" pluginName="MS17-010: Security Update for Microsoft Windows SMB Server (ETERNALBLUE)"><description>The remote Windows host is affected by multiple vulnerabilities.</description><cve>CVE-2017-0143</cve><cve>CVE-2017-0144</cve><cvss3_base_score>8.1</cvss3_base_score></ReportItem>
+</ReportHost>
+</Report>
+</NessusClientData_v2>
